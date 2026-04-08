@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz App</title>
+
+  <style>
+    /* ---------- GLOBAL ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f6f5f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    /* ---------- CARD ---------- */
+    .card {
+      background: #fff;
+      padding: 30px;
+      width: 500px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: gray;
+      margin-bottom: 20px;
+    }
+
+    /* ---------- PROGRESS ---------- */
+    .progress-bar {
+      height: 6px;
+      background: #ddd;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #333;
+      width: 0%;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    /* ---------- QUESTION ---------- */
+    .question {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+
+    /* ---------- OPTIONS ---------- */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      padding: 12px;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+      cursor: pointer;
+      border-radius: 6px;
+      text-align: left;
+      transition: 0.2s;
+    }
+
+    .option-btn:hover {
+      background: #eee;
+    }
+
+    .correct {
+      background: #d4edda;
+      border-color: green;
+    }
+
+    .wrong {
+      background: #f8d7da;
+      border-color: red;
+    }
+
+    /* ---------- FEEDBACK ---------- */
+    .feedback {
+      margin: 15px 0;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    /* ---------- BUTTON ---------- */
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      background: #333;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    button:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    /* ---------- RESULT ---------- */
+    .hidden {
+      display: none;
+    }
+
+    .result {
+      text-align: center;
+    }
+
+    .score {
+      font-size: 40px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <!-- QUIZ -->
+  <div id="quiz">
+    <h1>Quiz App</h1>
+    <p class="subtitle">General Knowledge</p>
+
+    <div class="progress-bar">
+      <div id="progress" class="progress-fill"></div>
+    </div>
+
+    <p id="question" class="question"></p>
+    <div id="options" class="options"></div>
+
+    <p id="feedback" class="feedback"></p>
+    <button id="next" disabled>Next</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="result hidden">
+    <h2>Quiz Completed</h2>
+    <div id="score" class="score"></div>
+    <p id="message"></p>
+    <button id="restart">Restart</button>
+  </div>
+
+</div>
+
+<script>
+  /* ---------- DATA ---------- */
+  const quizData = [
+    {
+      question: "What does HTML stand for?",
+      options: ["Hyper Text Markup Language", "High Tech Language", "Hyper Tool", "Home Tool"],
+      answer: 0
+    },
+    {
+      question: "Which language styles web pages?",
+      options: ["Python", "Java", "CSS", "C++"],
+      answer: 2
+    },
+    {
+      question: "Red Planet is?",
+      options: ["Earth", "Mars", "Jupiter", "Venus"],
+      answer: 1
+    },
+    {
+      question: "CPU stands for?",
+      options: ["Central Processing Unit", "Core Unit", "Computer Unit", "Control Unit"],
+      answer: 0
+    }
+  ];
+
+  /* ---------- VARIABLES ---------- */
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  /* ---------- ELEMENTS ---------- */
+  const questionEl = document.getElementById("question");
+  const optionsEl = document.getElementById("options");
+  const feedbackEl = document.getElementById("feedback");
+  const nextBtn = document.getElementById("next");
+  const progressEl = document.getElementById("progress");
+
+  const quizBox = document.getElementById("quiz");
+  const resultBox = document.getElementById("result");
+  const scoreEl = document.getElementById("score");
+  const messageEl = document.getElementById("message");
+
+  /* ---------- LOAD QUESTION ---------- */
+  const loadQuestion = () => {
+    answered = false;
+    nextBtn.disabled = true;
+    feedbackEl.textContent = "";
+
+    const q = quizData[current];
+    questionEl.textContent = q.question;
+
+    optionsEl.innerHTML = "";
+
+    q.options.forEach((opt, index) => {
+      const btn = document.createElement("button");
+      btn.classList.add("option-btn");
+      btn.textContent = opt;
+
+      btn.onclick = () => checkAnswer(index, btn);
+
+      optionsEl.appendChild(btn);
+    });
+
+    progressEl.style.width = (current / quizData.length) * 100 + "%";
+  };
+
+  /* ---------- CHECK ANSWER ---------- */
+  const checkAnswer = (index, btn) => {
+    if (answered) return;
+    answered = true;
+
+    const correct = quizData[current].answer;
+    const buttons = document.querySelectorAll(".option-btn");
+
+    buttons.forEach(b => b.disabled = true);
+
+    if (index === correct) {
+      btn.classList.add("correct");
+      feedbackEl.textContent = "Correct!";
+      score++;
+    } else {
+      btn.classList.add("wrong");
+      buttons[correct].classList.add("correct");
+      feedbackEl.textContent = "Wrong answer!";
+    }
+
+    nextBtn.disabled = false;
+  };
+
+  /* ---------- NEXT ---------- */
+  nextBtn.onclick = () => {
+    current++;
+    if (current < quizData.length) {
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  };
+
+  /* ---------- RESULT ---------- */
+  const showResult = () => {
+    quizBox.classList.add("hidden");
+    resultBox.classList.remove("hidden");
+
+    scoreEl.textContent = `${score}/${quizData.length}`;
+
+    if (score === quizData.length) {
+      messageEl.textContent = "Excellent!";
+    } else if (score >= 2) {
+      messageEl.textContent = "Good job!";
+    } else {
+      messageEl.textContent = "Try again!";
+    }
+  };
+
+  /* ---------- RESTART ---------- */
+  document.getElementById("restart").onclick = () => {
+    current = 0;
+    score = 0;
+    quizBox.classList.remove("hidden");
+    resultBox.classList.add("hidden");
+    loadQuestion();
+  };
+
+  /* ---------- START ---------- */
+  loadQuestion();
+</script>
+
+</body>
+</html>
